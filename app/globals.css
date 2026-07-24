@@ -2,13 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===========================
+   AI Study OS Premium Theme
+=========================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0f172a;
+  --foreground: #ffffff;
+
+  --glass: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.15);
+
+  --primary: #3b82f6;
+  --secondary: #8b5cf6;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+
+  min-height:100vh;
+
+  color:var(--foreground);
+
+  background:
+  radial-gradient(circle at top left,#3b82f6 0%,transparent 35%),
+  radial-gradient(circle at bottom right,#8b5cf6 0%,transparent 35%),
+  #0f172a;
+
+  font-family:Arial, Helvetica, sans-serif;
+
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar{
+  width:8px;
+}
+
+::-webkit-scrollbar-track{
+  background:#111827;
+}
+
+::-webkit-scrollbar-thumb{
+  background:#3b82f6;
+  border-radius:20px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+  background:#2563eb;
+}
+
+/* Glass Card */
+
+.glass{
+
+  background:rgba(255,255,255,.08);
+
+  backdrop-filter:blur(18px);
+
+  border:1px solid rgba(255,255,255,.15);
+
+  border-radius:24px;
+
+  box-shadow:
+  0 8px 32px rgba(0,0,0,.25);
+
+}
+
+/* Button */
+
+.btn-primary{
+
+  background:linear-gradient(
+  135deg,
+  #3b82f6,
+  #8b5cf6
+  );
+
+  transition:.3s;
+
+}
+
+.btn-primary:hover{
+
+  transform:translateY(-2px);
+
+  box-shadow:
+  0 10px 30px rgba(59,130,246,.45);
+
 }
