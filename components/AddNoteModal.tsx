@@ -1,54 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
-  onAdd: (title: string, content: string) => void;
+  onSave: (title: string, content: string) => void;
+  editing?: boolean;
+  initialTitle?: string;
+  initialContent?: string;
 };
 
-export default function AddNoteModal({ onAdd }: Props) {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+export default function AddNoteModal({
+  onSave,
+  editing = false,
+  initialTitle = "",
+  initialContent = "",
+}: Props) {
+
+  const [title, setTitle] = useState(initialTitle);
+  const [content, setContent] = useState(initialContent);
+
+  useEffect(() => {
+    setTitle(initialTitle);
+    setContent(initialContent);
+  }, [initialTitle, initialContent]);
 
   const handleSubmit = () => {
-    if (!title || !content) {
+
+    if (!title.trim() || !content.trim()) {
       alert("Please fill all fields");
       return;
     }
 
-    onAdd(title, content);
+    onSave(title, content);
 
-    setTitle("");
-    setContent("");
+    if (!editing) {
+      setTitle("");
+      setContent("");
+    }
+
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow p-6">
+    <div className="bg-white rounded-2xl shadow-lg p-6">
 
       <h2 className="text-2xl font-bold mb-6">
-        Add New Note
+        {editing ? "✏ Edit Note" : "➕ Add New Note"}
       </h2>
 
       <input
         type="text"
         placeholder="Note Title"
-        className="w-full border p-3 rounded-lg mb-4"
+        className="w-full border rounded-xl p-3 mb-4"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
 
       <textarea
         placeholder="Write your note..."
-        className="w-full border p-3 rounded-lg h-40"
+        className="w-full border rounded-xl p-3 h-40"
         value={content}
         onChange={(e) => setContent(e.target.value)}
       />
 
       <button
         onClick={handleSubmit}
-        className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl"
+        className="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl"
       >
-        Save Note
+        {editing ? "Update Note" : "Save Note"}
       </button>
 
     </div>

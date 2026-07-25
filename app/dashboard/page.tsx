@@ -9,26 +9,37 @@ import { checkAuth } from "../../lib/auth";
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
 import StatsCard from "@/components/StatsCard";
+import { getNotes } from "@/lib/firestore";
 
 export default function Dashboard() {
   const router = useRouter();
 
   const [userEmail, setUserEmail] = useState("");
   const [loading, setLoading] = useState(true);
+  const [notesCount, setNotesCount] = useState(0);
+
+const [recentNotes, setRecentNotes] = useState<any[]>([]);
 
   useEffect(() => {
-    const unsubscribe = checkAuth((user) => {
+    const unsubscribe = checkAuth(async (user) => {
       if (!user) {
         router.push("/login");
       } else {
         setUserEmail(user.email || "");
+        await loadDashboardData();
         setLoading(false);
       }
     });
 
     return () => unsubscribe();
   }, [router]);
-
+  const loadDashboardData = async () => {
+    const notes = await getNotes();
+  
+    setNotesCount(notes.length);
+  
+    setRecentNotes(notes.slice(0, 4));
+  };
   const handleLogout = async () => {
     await signOut(auth);
     router.push("/login");
@@ -102,10 +113,11 @@ export default function Dashboard() {
       </div>
 
       <div className="bg-white/20 backdrop-blur rounded-2xl p-5">
-        <h3 className="text-sm">📚 Notes</h3>
-        <p className="text-3xl font-bold mt-2">
-          12
-        </p>
+      <h3 className="text-sm">📚 Notes</h3>
+
+<p className="text-3xl font-bold mt-2">
+  {notesCount}
+</p>
       </div>
 
       <div className="bg-white/20 backdrop-blur rounded-2xl p-5">
@@ -130,11 +142,11 @@ export default function Dashboard() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-10">
 
-          <StatsCard
-            title="Total Notes"
-            value="12"
-            color="text-blue-600"
-          />
+        <StatsCard
+  title="Total Notes"
+  value={notesCount.toString()}
+  color="text-blue-600"
+/>
 
           <StatsCard
             title="PDFs Uploaded"
@@ -174,65 +186,43 @@ export default function Dashboard() {
 
   <div className="space-y-4">
 
-    <div className="flex items-center justify-between bg-white/10 rounded-2xl p-4">
-      <div>
-        <h3 className="text-white font-semibold">
-          📚 JavaScript Notes Updated
-        </h3>
-        <p className="text-gray-300 text-sm">
-          Today • 10:30 AM
-        </p>
-      </div>
+  {recentNotes.length === 0 ? (
 
-      <span className="text-green-400 font-semibold">
-        Completed
-      </span>
+    <div className="bg-white/10 rounded-2xl p-5 text-white">
+      No recent notes found.
     </div>
 
-    <div className="flex items-center justify-between bg-white/10 rounded-2xl p-4">
-      <div>
-        <h3 className="text-white font-semibold">
-          🤖 AI Tutor Session
-        </h3>
-        <p className="text-gray-300 text-sm">
-          Yesterday
-        </p>
+  ) : (
+
+    recentNotes.map((note: any) => (
+
+      <div
+        key={note.id}
+        className="flex items-center justify-between bg-white/10 rounded-2xl p-4"
+      >
+
+        <div>
+
+          <h3 className="text-white font-semibold">
+            📝 {note.title}
+          </h3>
+
+          <p className="text-gray-300 text-sm">
+            {note.content.substring(0, 40)}...
+          </p>
+
+        </div>
+
+        <span className="text-green-400">
+          Latest
+        </span>
+
       </div>
 
-      <span className="text-blue-400 font-semibold">
-        Success
-      </span>
-    </div>
+    ))
 
-    <div className="flex items-center justify-between bg-white/10 rounded-2xl p-4">
-      <div>
-        <h3 className="text-white font-semibold">
-          🧠 Quiz Completed
-        </h3>
-        <p className="text-gray-300 text-sm">
-          Score : 92%
-        </p>
-      </div>
+  )}
 
-      <span className="text-yellow-400 font-semibold">
-        Excellent
-      </span>
-    </div>
-
-    <div className="flex items-center justify-between bg-white/10 rounded-2xl p-4">
-      <div>
-        <h3 className="text-white font-semibold">
-          📄 PDF Uploaded
-        </h3>
-        <p className="text-gray-300 text-sm">
-          Physics Notes
-        </p>
-      </div>
-
-      <span className="text-purple-400 font-semibold">
-        Processed
-      </span>
-    </div>
 
   </div>
 

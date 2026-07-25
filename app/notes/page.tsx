@@ -12,6 +12,7 @@ import {
   addNote,
   deleteNote,
   getNotes,
+  updateNote,
 } from "@/lib/firestore";
 
 import { signOut } from "firebase/auth";
@@ -32,6 +33,12 @@ export default function NotesPage() {
   const [notes, setNotes] = useState<Note[]>([]);
 
   const [search, setSearch] = useState("");
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+const [editingTitle, setEditingTitle] = useState("");
+
+const [editingContent, setEditingContent] = useState("");
 
   const loadNotes = async () => {
     const data = await getNotes();
@@ -59,17 +66,32 @@ export default function NotesPage() {
 
   };
 
-  const handleAdd = async (
+  const handleSave = async (
     title: string,
     content: string
   ) => {
-
-    await addNote(title, content);
-
+  
+    if (editingId) {
+  
+      await updateNote(
+        editingId,
+        title,
+        content
+      );
+  
+      setEditingId(null);
+      setEditingTitle("");
+      setEditingContent("");
+  
+    } else {
+  
+      await addNote(title, content);
+  
+    }
+  
     loadNotes();
-
+  
   };
-
   const handleDelete = async (
     id: string
   ) => {
@@ -127,9 +149,12 @@ export default function NotesPage() {
 
         <div className="mt-10">
 
-          <AddNoteModal
-            onAdd={handleAdd}
-          />
+        <AddNoteModal
+  onSave={handleSave}
+  editing={editingId !== null}
+  initialTitle={editingTitle}
+  initialContent={editingContent}
+/>
 
         </div>
 
@@ -154,12 +179,16 @@ export default function NotesPage() {
 
 filteredNotes.map((note) => (
 
-  <NoteCard
+<NoteCard
   key={note.id}
   title={note.title}
   content={note.content}
   onDelete={() => handleDelete(note.id)}
-  onEdit={() => alert("Edit feature coming in next step!")}
+  onEdit={() => {
+    setEditingId(note.id);
+    setEditingTitle(note.title);
+    setEditingContent(note.content);
+  }}
 />
 ))
 
