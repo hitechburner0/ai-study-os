@@ -12,7 +12,7 @@ const menuItems = [
   {
     name: "My Notes",
     icon: "📚",
-    href: "/notes",
+    href: "/notes"
   },
   {
     name: "AI Tutor",

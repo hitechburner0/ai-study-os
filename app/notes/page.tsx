@@ -1,87 +1,175 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
 import AddNoteModal from "@/components/AddNoteModal";
 import NoteCard from "@/components/NoteCard";
 
-import { checkAuth } from "@/lib/auth";
-import { addNote, getNotes, deleteNote } from "@/lib/notes";
+import { auth } from "@/lib/firebase";
+import {
+  addNote,
+  deleteNote,
+  getNotes,
+} from "@/lib/firestore";
+
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
+
+type Note = {
+  id: string;
+  title: string;
+  content: string;
+};
 
 export default function NotesPage() {
-  const [user, setUser] = useState<any>(null);
-  const [notes, setNotes] = useState<any[]>([]);
+
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+
+  const [notes, setNotes] = useState<Note[]>([]);
+
+  const [search, setSearch] = useState("");
+
+  const loadNotes = async () => {
+    const data = await getNotes();
+    setNotes(data as Note[]);
+  };
 
   useEffect(() => {
-    const unsubscribe = checkAuth(async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
 
-        const data = await getNotes(currentUser.uid);
-        setNotes(data);
-      }
-    });
+    if (!auth.currentUser) {
+      router.push("/login");
+      return;
+    }
 
-    return () => unsubscribe();
+    setEmail(auth.currentUser.email || "");
+
+    loadNotes();
+
   }, []);
 
-  const handleAddNote = async (
+  const handleLogout = async () => {
+
+    await signOut(auth);
+
+    router.push("/login");
+
+  };
+
+  const handleAdd = async (
     title: string,
     content: string
   ) => {
-    if (!user) return;
 
-    await addNote(user.uid, title, content);
+    await addNote(title, content);
 
-    const data = await getNotes(user.uid);
-    setNotes(data);
+    loadNotes();
+
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (
+    id: string
+  ) => {
+
     await deleteNote(id);
 
-    if (user) {
-      const data = await getNotes(user.uid);
-      setNotes(data);
-    }
+    loadNotes();
+
   };
 
+  const filteredNotes = notes.filter((note) =>
+    note.title
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
   return (
+
     <main className="min-h-screen bg-slate-100 flex">
+
       <Sidebar />
 
       <section className="flex-1 p-10">
+
         <Navbar
-          email={user?.email || "Loading..."}
-          onLogout={() => alert("Logout")}
+          email={email}
+          onLogout={handleLogout}
         />
 
-        <div className="mt-8">
-          <AddNoteModal onAdd={handleAddNote} />
+        <div className="flex justify-between items-center mt-10">
+
+          <div>
+
+            <h1 className="text-4xl font-bold">
+              📝 My Notes
+            </h1>
+
+            <p className="text-gray-500 mt-2">
+              Manage all your study notes
+            </p>
+
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search Notes..."
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            className="border rounded-xl px-4 py-3 w-80"
+          />
+
         </div>
 
-        <h2 className="text-3xl font-bold mt-10 mb-6">
-          My Notes
-        </h2>
+        <div className="mt-10">
 
-        {notes.length === 0 ? (
-          <div className="bg-white p-8 rounded-2xl shadow text-center">
-            No Notes Found
-          </div>
-        ) : (
-          <div className="grid grid-cols-3 gap-6">
-            {notes.map((note) => (
-              <NoteCard
-                key={note.id}
-                title={note.title}
-                content={note.content}
-                onDelete={() => handleDelete(note.id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
-  );
+          <AddNoteModal
+            onAdd={handleAdd}
+          />
+
+        </div>
+
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 mt-10">
+        
+        
+        {filteredNotes.length === 0 ? (
+
+<div className="col-span-full bg-white rounded-2xl shadow p-10 text-center">
+
+  <h2 className="text-2xl font-bold">
+    📭 No Notes Found
+  </h2>
+
+  <p className="text-gray-500 mt-3">
+    Create your first note to get started.
+  </p>
+
+</div>
+
+) : (
+
+filteredNotes.map((note) => (
+
+  <NoteCard
+  key={note.id}
+  title={note.title}
+  content={note.content}
+  onDelete={() => handleDelete(note.id)}
+  onEdit={() => alert("Edit feature coming in next step!")}
+/>
+))
+
+)}
+
+</div>
+
+</section>
+
+</main>
+
+);
 }
